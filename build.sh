@@ -129,6 +129,13 @@ cmd_prepare() {
 cmd_bootstrap() {
   info "Installing build toolchains (Rust, Clang, SDKs …) – only needed the first time …"
   mach --no-interactive bootstrap --application-choice=browser
+  if [[ "$TARGET" == mac && "$PLATFORM" != mac ]]; then
+    # Cross-compiling: Rust needs the standard library for Apple Silicon too.
+    local rustup="${CARGO_HOME:-$HOME/.cargo}/bin/rustup"
+    command -v rustup >/dev/null 2>&1 && rustup="rustup"
+    info "Adding Rust target aarch64-apple-darwin …"
+    "$rustup" target add aarch64-apple-darwin
+  fi
 }
 
 cmd_build() {
