@@ -196,7 +196,7 @@ cmd_update_mar() {
   info "Creating update file $(basename "$out") …"
   rm -f "$out" "$out.unsigned"
   MAR="$mar_bin" MOZ_PRODUCT_VERSION="$VERSION" MAR_CHANNEL_ID=privatefox-release \
-    bash "$SRC_DIR/tools/update-packaging/make_full_update.sh" "$out.unsigned" "$app"
+    bash "$SRC_DIR/tools/update-packaging/make_full_update.sh" "$out.unsigned" "$app" privatefox
 
   info "Signing update file …"
   "$PYTHON" -c 'import cryptography' 2>/dev/null \
