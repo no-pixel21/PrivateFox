@@ -129,6 +129,13 @@ cmd_prepare() {
 cmd_bootstrap() {
   info "Installing build toolchains (Rust, Clang, SDKs …) – only needed the first time …"
   mach --no-interactive bootstrap --application-choice=browser
+  if [[ "$TARGET" == mac && "$PLATFORM" != mac ]]; then
+    # Cross-compiling: Rust needs the standard library for Apple Silicon too.
+    local rustup="${CARGO_HOME:-$HOME/.cargo}/bin/rustup"
+    command -v rustup >/dev/null 2>&1 && rustup="rustup"
+    info "Adding Rust target aarch64-apple-darwin …"
+    "$rustup" target add aarch64-apple-darwin
+  fi
 }
 
 cmd_build() {
@@ -189,7 +196,7 @@ cmd_update_mar() {
   info "Creating update file $(basename "$out") …"
   rm -f "$out" "$out.unsigned"
   MAR="$mar_bin" MOZ_PRODUCT_VERSION="$VERSION" MAR_CHANNEL_ID=privatefox-release \
-    bash "$SRC_DIR/tools/update-packaging/make_full_update.sh" "$out.unsigned" "$app"
+    bash "$SRC_DIR/tools/update-packaging/make_full_update.sh" "$out.unsigned" "$app" privatefox
 
   info "Signing update file …"
   "$PYTHON" -c 'import cryptography' 2>/dev/null \
