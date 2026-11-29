@@ -26,7 +26,7 @@ on:
 
 permissions:
   contents: write
-  pages: write
+  actions: write
 
 jobs:
   check:
@@ -141,6 +141,9 @@ jobs:
       PF_TARGET: mac
       PF_WORK_DIR: /mnt/pfwork
       MOZBUILD_STATE_PATH: /mnt/mozbuild
+      # 16 GB RAM is not enough for 4 compile jobs plus the big Rust/link steps:
+      # the runner was starved and lost its connection after an hour.
+      PF_JOBS: "3"
     steps:
       - uses: actions/checkout@v4
 
@@ -151,6 +154,15 @@ jobs:
           sudo mkdir -p /mnt/pfwork /mnt/mozbuild
           sudo chown -R "$USER" /mnt/pfwork /mnt/mozbuild
           df -h / /mnt
+
+      - name: Add 16 GB swap
+        run: |
+          sudo swapoff -a || true
+          sudo fallocate -l 16G /mnt/swapfile
+          sudo chmod 600 /mnt/swapfile
+          sudo mkswap /mnt/swapfile
+          sudo swapon /mnt/swapfile
+          free -h
 
       - name: Determine Firefox version
         id: ver
@@ -209,6 +221,7 @@ jobs:
             dist/*.zip
             dist/*.dmg
             dist/*.mar
+            dist/meta/update-info-*.json
           body: |
             Private Fox based on Firefox ${{ steps.v.outputs.version }}.
 
@@ -225,32 +238,9 @@ jobs:
 
             Windows: ${{ needs.windows.result }} · macOS: ${{ needs.macos.result }}
 
-      - name: Publish update feed
-        run: |
-          shopt -s nullglob
-          infos=(dist/meta/update-info-*.json)
-          if [ ${#infos[@]} -eq 0 ]; then
-            echo "No signed update files in this build – update feed unchanged."
-            exit 0
-          fi
-          base="https://github.com/${{ github.repository }}/releases/download/${{ steps.v.outputs.tag }}"
-          details="https://github.com/${{ github.repository }}/releases/tag/${{ steps.v.outputs.tag }}"
-          for f in "${infos[@]}"; do
-            plat=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["platform"])' "$f")
-            mar=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["mar"])' "$f")
-            python3 scripts/update_info.py xml --info "$f" --mar-url "$base/$mar" \
-              --details-url "$details" --out "docs/update/$plat/update.xml"
-          done
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/update
-          if git diff --cached --quiet; then
-            echo "Update feed already up to date."
-            exit 0
-          fi
-          git commit -m "Update feed: Private Fox ${{ steps.v.outputs.version }} (${{ steps.v.outputs.tag }}) [skip ci]"
-          git push origin HEAD:main
-          # Pushes made with GITHUB_TOKEN don't start a Pages build on their own.
-          gh api -X POST "repos/${{ github.repository }}/pages/builds" || echo "Pages build request failed – it will update with the next push."
+      - name: Publish update feed (redeploy the website)
+        # main is protected, so the feed is not committed; the "Website" workflow builds it
+        # from the update-info-*.json files attached to the releases.
         env:
           GH_TOKEN: ${{ github.token }}
+        run: gh workflow run pages.yml --repo "${{ github.repository }}" --ref main
