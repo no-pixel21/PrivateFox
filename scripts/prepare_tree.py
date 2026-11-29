@@ -257,6 +257,30 @@ def setup_branding(src: Path, repo: Path) -> None:
 # ------------------------------------------------------------------ 4. mozconfig
 
 
+ICON_NAME_RE = re.compile(r"\s*<key>CFBundleIconName</key>\s*<string>AppIcon</string>")
+
+
+def patch_mac_icon(src: Path) -> None:
+    """Use our firefox.icns as the macOS app icon.
+
+    Firefox's Info.plist names an icon in Assets.car (an asset catalog). That catalog can only
+    be built with Apple's tools, so it still holds the placeholder icon. Without the
+    CFBundleIconName key, macOS falls back to CFBundleIconFile, which is our firefox.icns.
+    """
+    f = src / "browser" / "app" / "macbuild" / "Contents" / "Info.plist.in"
+    if not f.exists():
+        die(f"{f} not found – Mozilla moved the macOS Info.plist. The patch needs updating.")
+    text = read(f)
+    if "<key>CFBundleIconName</key>" not in text:
+        info("macOS icon: already uses firefox.icns")
+        return
+    new, count = ICON_NAME_RE.subn("", text, count=1)
+    if count != 1:
+        die("Info.plist.in: CFBundleIconName is no longer set to AppIcon. Update patch_mac_icon.")
+    write(f, new)
+    info("macOS icon: Info.plist now uses firefox.icns instead of Assets.car")
+
+
 def copy_mozconfig(src: Path, repo: Path) -> None:
     text = read(repo / "mozconfig")
     if CROSS_MAC:
@@ -289,6 +313,7 @@ def main() -> None:
     patch_policies_loader(src)
     install_update_cert(src, repo)
     setup_branding(src, repo)
+    patch_mac_icon(src)
     copy_mozconfig(src, repo)
     print("Private Fox applied.")
 
