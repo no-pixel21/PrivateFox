@@ -1,0 +1,68 @@
+name: Website
+
+# Publishes docs/ to GitHub Pages, plus the automatic-update feed (update/<platform>/update.xml)
+# built from the update-info-<platform>.json files attached to the releases.
+# Runs when the website changes, after every release (started by "Build Private Fox"),
+# and by hand. Requires Settings → Pages → Source: "GitHub Actions".
+on:
+  push:
+    branches: [main]
+    paths:
+      - "docs/**"
+      - "scripts/update_info.py"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build site with update feed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          mkdir -p site
+          cp -r docs/. site/
+          mkdir -p meta
+          # Newest release first; for each platform take the newest release that has a feed file.
+          for tag in $(gh release list --repo "$REPO" --limit 30 --json tagName -q '.[].tagName'); do
+            for plat in win64 mac linux64; do
+              [ -f "meta/$plat.tag" ] && continue
+              if gh release download "$tag" --repo "$REPO" --pattern "update-info-$plat.json" \
+                   --dir "meta/$tag" 2>/dev/null; then
+                echo "$tag" > "meta/$plat.tag"
+                mar=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["mar"])' "meta/$tag/update-info-$plat.json")
+                python3 scripts/update_info.py xml --info "meta/$tag/update-info-$plat.json" \
+                  --mar-url "https://github.com/$REPO/releases/download/$tag/$mar" \
+                  --details-url "https://github.com/$REPO/releases/tag/$tag" \
+                  --out "site/update/$plat/update.xml"
+                echo "Feed $plat → $tag"
+              fi
+            done
+          done
+          # Platforms without a release feed file keep the committed docs/update/<platform>/update.xml.
+          find site/update -name update.xml -print 2>/dev/null || true
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+      - id: deployment
+        uses: actions/deploy-pages@v4

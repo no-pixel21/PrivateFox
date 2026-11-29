@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<updates>
+  <update type="minor" displayVersion="161.0" appVersion="161.0" platformVersion="161.0" buildID="20261129010423" detailsURL="https://github.com/no-pixel21/PrivateFox/releases/tag/v161.0-19">
+    <patch type="complete" URL="https://github.com/no-pixel21/PrivateFox/releases/download/v161.0-19/privatefox-161.0.win64.complete.mar" size="100721970" hashFunction="sha512" hashValue="3d1b21f9280bd61b37cf0bdadbb0ff72d093e06a5ee87db3819f394fa79f0aad96cf3b15a8a8174bf92b08c819e4ebe5f00a99523f7520d1d1d65f2b86798113"/>
+  </update>
+</updates>
