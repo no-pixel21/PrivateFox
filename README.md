@@ -1,10 +1,10 @@
 # 🦊 Private Fox
 
-A Firefox-based browser with a built-in ad and tracker blocker (uBlock Origin)
+A Firefox-based browser for Windows and macOS with a built-in ad and tracker blocker (uBlock Origin)
 and a **protection level from 0 to 4** that you switch with one click.
 No telemetry, no ads on the new tab page, no data collection. Dark mode by default.
 
-> **Two programs:** `privatefox.exe` is the normal browser. `private_browsing.exe` opens a private window
+> **Windows has two programs:** `privatefox.exe` is the normal browser. `private_browsing.exe` opens a private window
 > that keeps no history – use it only when you want that.
 
 🌐 **Website:** <https://no-pixel21.github.io/PrivateFox/>
@@ -18,9 +18,9 @@ Pick the right file under "Assets":
 | System | File |
 |---|---|
 | **Windows** (64-bit) | `…win64.installer.exe` to install, or `…win64.zip` for the portable version |
-| **macOS** (Apple M1/M2/M3/M4) | coming soon |
+| **macOS** (Apple silicon, M1 and newer) | `…mac.dmg` |
 
-> The macOS version is coming soon. There will be no build for Intel Macs for now.
+> There is no build for Intel Macs for now.
 
 ## Installation
 
@@ -33,7 +33,7 @@ Pick the right file under "Assets":
 
 Portable version: unzip the `.zip` and run `privatefox.exe` inside the folder.
 
-### macOS (coming soon)
+### macOS
 
 1. Open the `.dmg` and drag **Private Fox** into your **Applications** folder.
 2. Open Terminal once and paste this command:
