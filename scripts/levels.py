@@ -10,6 +10,10 @@ uBlock Origin admin settings: https://github.com/gorhill/uBlock/wiki/Deploying-u
 
 UBO_ID = "uBlock0@raymondhill.net"
 UBO_URL = "https://addons.mozilla.org/firefox/downloads/latest/ublock-origin/latest.xpi"
+# Proton VPN browser extension (free plan works, needs a free Proton account).
+# Installed on every level, the user can turn it off in the add-ons manager.
+PROTON_VPN_ID = "vpn@proton.ch"
+PROTON_VPN_URL = "https://addons.mozilla.org/firefox/downloads/latest/proton-vpn-firefox-extension/latest.xpi"
 
 NAMES = ["Off", "Balanced", "Strong", "Extreme", "Paranoid"]
 
@@ -111,6 +115,10 @@ def build_policies(level: int, version: str, platform: str = "") -> dict:
                 "installation_mode": "force_installed",
                 "install_url": UBO_URL,
                 "private_browsing": True,
+            },
+            PROTON_VPN_ID: {
+                "installation_mode": "normal_installed",
+                "install_url": PROTON_VPN_URL,
             },
         },
         "3rdparty": {"Extensions": {UBO_ID: _ubo_settings(level)}},

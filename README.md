@@ -61,6 +61,21 @@ and Private Fox restarts.
 **A site doesn't work?** Click the uBlock icon (red shield) and hit the big blue power button.
 That turns filtering off for that one site only.
 
+## VPN (optional)
+
+Private Fox comes with the [Proton VPN](https://protonvpn.com) browser extension preinstalled.
+It's off until you use it: click the Proton VPN icon in the toolbar, sign in with a free
+Proton account (no payment details needed) and connect. Only Private Fox goes through the
+VPN, your other programs keep using your normal connection.
+
+- The free plan has the basics only. Paid features such as choosing any country or Secure Core
+  need a Proton subscription.
+- While the VPN is connected, DNS goes through Proton instead of Private Fox's encrypted DNS.
+- Don't want it? Open `about:addons` and turn Proton VPN off.
+
+Private Fox isn't affiliated with Proton. The extension comes straight from Mozilla's add-on
+site and updates itself.
+
 ## Language
 
 Private Fox ships in English. To use another language, install the matching
