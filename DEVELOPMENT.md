@@ -37,8 +37,10 @@ mozconfig                     build options (name, own update channel, no crash 
 FIREFOX_VERSION               Firefox version for local builds
 ```
 
-To change what a level does, edit `scripts/levels.py` (uBlock lists, filters, Firefox policies)
-and `overlay/browser/privatefox/privatefox.cfg` (about:config values).
+To change what a level does, edit `scripts/levels.py` (uBlock lists and filters) and
+`overlay/browser/privatefox/privatefox.cfg` (about:config values). Keep level-dependent
+settings out of the policies: policies only apply on startup, about:config values can be
+switched while the browser runs.
 
 ## How the levels work
 
@@ -47,11 +49,18 @@ The selected level is stored as a number in the file `privatefox-level` in the u
 Two places read it on startup:
 
 1. Firefox's **policy engine**, patched to load `distribution/policies-level<N>.json`
-   instead of `policies.json`. This installs and configures uBlock Origin and sets DoH,
-   HTTPS-Only, cookie behavior and permissions.
-2. The **startup script** `privatefox.cfg`. It sets the matching about:config values
-   and adds the shield button. `prepare_tree.py` appends the `general.config.*` prefs that
-   load it to Firefox's GRE default prefs (`modules/libpref/init/all.js`).
+   instead of `policies.json`. This installs uBlock Origin and hands it the level's filter
+   lists. The five files differ only in these uBlock Origin settings.
+2. The **startup script** `privatefox.cfg`. It sets every level-dependent about:config value
+   (tracking protection, cookies, DoH, HTTPS-Only, permissions, …) on Firefox's default
+   branch and adds the shield button. `prepare_tree.py` appends the `general.config.*` prefs
+   that load it to Firefox's GRE default prefs (`modules/libpref/init/all.js`).
+
+Switching levels with the shield button needs no restart: `privatefox.cfg` writes the new
+level to the file, sets the new about:config values (values a level doesn't touch go back to
+Firefox's own defaults, which the script records before changing anything), gives the policy
+engine the new uBlock Origin settings and restarts only the uBlock Origin add-on, which reads
+them when it starts. Then it reloads the current tab.
 
 The Firefox source code is not part of this repo. `build.sh` downloads it straight from Mozilla
 and verifies the SHA-512 checksum. If `prepare` aborts with "Mozilla changed the code", a spot
