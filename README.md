@@ -47,8 +47,8 @@ On first launch Private Fox automatically installs uBlock Origin. This takes a f
 
 ## Choosing a protection level
 
-There's a **shield with a number** on the right side of the toolbar. Click it, pick a level,
-and Private Fox restarts.
+There's a **shield with a number** on the right side of the toolbar. Click it and pick a level.
+The new level applies right away, no restart needed. The current tab reloads with the new rules.
 
 | Level | Name | What it does |
 |---|---|---|

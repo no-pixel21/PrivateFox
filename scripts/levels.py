@@ -4,6 +4,11 @@ prepare_tree.py generates distribution/policies-level0.json … level4.json from
 Which one applies is decided on startup by the file "privatefox-level" in the user app folder
 (written by the shield button in the toolbar).
 
+The files only differ in uBlock Origin's settings ("3rdparty"). Everything else that depends on
+the level is a browser preference in overlay/browser/privatefox/privatefox.cfg, so switching
+levels can apply it right away. When the level changes, privatefox.cfg reads the uBlock Origin
+settings from the matching file and restarts just the add-on.
+
 Policy docs: https://mozilla.github.io/policy-templates/
 uBlock Origin admin settings: https://github.com/gorhill/uBlock/wiki/Deploying-uBlock-Origin
 """
@@ -114,50 +119,11 @@ def build_policies(level: int, version: str, platform: str = "") -> dict:
             },
         },
         "3rdparty": {"Extensions": {UBO_ID: _ubo_settings(level)}},
-        # --- depends on the level ---
-        "EnableTrackingProtection": {
-            "Value": level >= 1,
-            "Cryptomining": level >= 1,
-            "Fingerprinting": level >= 1,
-            "EmailTracking": level >= 1,
-            "Locked": False,
-        },
-        "Cookies": {
-            "Behavior": "reject-foreign" if level >= 4 else "reject-tracker-and-partition-foreign",
-            "Locked": False,
-        },
-        "Permissions": {
-            "Location": {"BlockNewRequests": level >= 1, "Locked": False},
-            "Notifications": {"BlockNewRequests": level >= 1, "Locked": False},
-            "Camera": {"BlockNewRequests": level >= 3, "Locked": False},
-            "Microphone": {"BlockNewRequests": level >= 3, "Locked": False},
-            "Autoplay": {"Default": "block-audio-video" if level >= 3 else "block-audio", "Locked": False},
-        },
-        "HttpsOnlyMode": "force_enabled" if level >= 3 else ("enabled" if level >= 2 else "allowed"),
-        "DisableFormHistory": level >= 3,
     }
 
     # Automatic updates from our own feed (never Mozilla's), at every level.
     if platform:
         p["AppAutoUpdate"] = True
         p["AppUpdateURL"] = f"{UPDATE_BASE}/{platform}/update.xml"
-
-    if level >= 2:
-        p["DNSOverHTTPS"] = {
-            "Enabled": True,
-            "ProviderURL": "https://dns.quad9.net/dns-query",
-            "Fallback": level < 3,  # from Extreme on: no fallback to unencrypted DNS
-            "Locked": False,
-        }
-
-    if level >= 4:
-        p["SanitizeOnShutdown"] = {
-            "Cache": True,
-            "Cookies": True,
-            "Sessions": True,
-            "OfflineApps": True,
-            "History": False,
-            "Locked": False,
-        }
 
     return {"policies": p}
